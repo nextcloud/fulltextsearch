@@ -17,6 +17,7 @@ use OCA\FullTextSearch\Exceptions\ProviderDoesNotExistException;
 use OCA\FullTextSearch\Model\Index;
 use OCA\FullTextSearch\Model\IndexOptions;
 use OCA\FullTextSearch\Model\Runner;
+use OCP\Files\StorageNotAvailableException;
 use OCP\FullTextSearch\IFullTextSearchPlatform;
 use OCP\FullTextSearch\IFullTextSearchProvider;
 use OCP\FullTextSearch\Model\IIndex;
@@ -363,6 +364,9 @@ class IndexService implements IIndexService {
 				if (!$document->hasIndex()) {
 					$document->setIndex($index);
 				}
+			} catch (StorageNotAvailableException) {
+				// the source is temporarily unavailable, keep the document queued for a later run
+				return;
 			} catch (Exception $e) {
 				/** we do nothing, because we're not sure provider manage the right MissingDocumentException */
 			}
