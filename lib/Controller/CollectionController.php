@@ -11,12 +11,14 @@ namespace OCA\FullTextSearch\Controller;
 
 use OC\ForbiddenException;
 use OCA\FullTextSearch\AppInfo\Application;
+use OCA\FullTextSearch\AuditLog\Operation;
 use OCA\FullTextSearch\Exceptions\CollectionArgumentException;
 use OCA\FullTextSearch\Service\CollectionService;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCSController;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\FullTextSearch\Model\IIndexDocument;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -28,6 +30,7 @@ class CollectionController extends OCSController {
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
 		private CollectionService $collectionService,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -65,6 +68,10 @@ class CollectionController extends OCSController {
 			$this->confirmAccess($collection);
 
 			$this->collectionService->resetCollection($collection);
+			$this->eventDispatcher->dispatchTyped(Operation::CollectionReset->event(
+				'Full text search index queue of collection %s was reset',
+				['collection' => $collection],
+			));
 
 			return new DataResponse(['done']);
 		} catch (\Exception $e) {
