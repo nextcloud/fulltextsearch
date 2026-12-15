@@ -9,17 +9,17 @@ declare(strict_types=1);
 namespace OCA\FullTextSearch\Service;
 
 use OCA\FullTextSearch\AppInfo\Application;
+use OCA\FullTextSearch\AuditLog\AuditLogger;
 use OCA\FullTextSearch\AuditLog\Operation;
 use OCA\FullTextSearch\ConfigLexicon;
 use OCP\AppFramework\Services\IAppConfig;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 
 class ConfigService {
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IConfig $config,
-		private readonly IEventDispatcher $eventDispatcher,
+		private readonly AuditLogger $auditLogger,
 	) {
 	}
 
@@ -65,10 +65,11 @@ class ConfigService {
 		}
 
 		if ($saved !== []) {
-			$this->eventDispatcher->dispatchTyped(Operation::SettingsUpdated->event(
+			$this->auditLogger->log(
+				Operation::SettingsUpdated,
 				'Full text search settings were changed: %s',
 				['keys' => implode(', ', $saved)],
-			));
+			);
 		}
 	}
 

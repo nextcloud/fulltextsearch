@@ -9,21 +9,21 @@ declare(strict_types=1);
 
 namespace OCA\FullTextSearch\Tests\Controller;
 
+use OCA\FullTextSearch\AuditLog\AuditLogger;
+use OCA\FullTextSearch\AuditLog\Operation;
 use OCA\FullTextSearch\Controller\CollectionController;
 use OCA\FullTextSearch\Service\CollectionService;
 use OCP\AppFramework\OCS\OCSException;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
 class CollectionControllerTest extends TestCase {
 	private CollectionService&MockObject $collectionService;
-	private IEventDispatcher&MockObject $eventDispatcher;
+	private AuditLogger&MockObject $auditLogger;
 	private CollectionController $controller;
 
 	#[\Override]
@@ -37,32 +37,29 @@ class CollectionControllerTest extends TestCase {
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 		$this->collectionService = $this->createMock(CollectionService::class);
-		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$this->auditLogger = $this->createMock(AuditLogger::class);
 
 		$this->controller = new CollectionController(
 			$this->createMock(IRequest::class),
 			$userSession,
 			$groupManager,
 			$this->collectionService,
-			$this->eventDispatcher,
+			$this->auditLogger,
 		);
 	}
 
 	public function testResetCollectionIsLogged(): void {
 		$this->collectionService->expects($this->once())->method('resetCollection')->with('crawler');
-		$this->eventDispatcher->expects($this->once())
-			->method('dispatchTyped')
-			->with($this->callback(static fn (CriticalActionPerformedEvent $event): bool
-				=> $event->getLogMessage() === 'Full text search index queue of collection %s was reset'
-				&& $event->getParameters() === ['collection' => 'crawler']
-				&& $event->getOperation() === 'fulltextsearch.collection.reset'));
+		$this->auditLogger->expects($this->once())
+			->method('log')
+			->with(Operation::CollectionReset, 'Full text search index queue of collection %s was reset', ['collection' => 'crawler']);
 
 		$this->controller->resetCollection('crawler');
 	}
 
 	public function testFailedResetIsNotLogged(): void {
 		$this->collectionService->method('resetCollection')->willThrowException(new \Exception('failed'));
-		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
+		$this->auditLogger->expects($this->never())->method('log');
 
 		$this->expectException(OCSException::class);
 		$this->controller->resetCollection('crawler');

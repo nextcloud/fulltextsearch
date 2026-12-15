@@ -9,22 +9,23 @@ declare(strict_types=1);
 
 namespace OCA\FullTextSearch\AuditLog;
 
-use OCP\Log\Audit\CriticalActionPerformedEvent;
-
 /**
- * Admin audit log operations of the Full text search app.
+ * Operations Full text search writes to the admin audit log, in the form `app.entity.action`
+ *
+ * The values are matched by log consumers (filters, alert rules, SIEM imports),
+ * so changing one is a breaking change for them. Case names may be renamed.
  */
 enum Operation: string {
 	case SettingsUpdated = 'fulltextsearch.settings.updated';
 	case CollectionReset = 'fulltextsearch.collection.reset';
 
 	/**
-	 * Builds the audit event. Null parameters are logged as empty strings, as admin_audit drops entries with null parameters.
-	 *
-	 * @param array<string, string|int|null> $parameters named scalar parameters
+	 * Short description of when the operation is logged, used for the documentation
 	 */
-	public function event(string $message, array $parameters = []): CriticalActionPerformedEvent {
-		$parameters = array_map(static fn (string|int|null $value): string|int => $value ?? '', $parameters);
-		return new CriticalActionPerformedEvent($message, $parameters, false, $this->value);
+	public function description(): string {
+		return match ($this) {
+			self::SettingsUpdated => 'Admin settings were saved, in the admin interface or with occ fulltextsearch:configure; the names of the saved keys are logged',
+			self::CollectionReset => 'The index queue of a collection was reset through the collection API',
+		};
 	}
 }
