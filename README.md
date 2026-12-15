@@ -16,6 +16,15 @@ _Note: There is no limit to the number of platform-apps that can be installed, h
 
 
 
+## Audit log
+
+With the _Auditing / Logging_ app enabled, these actions are written to the audit log:
+
+| Operation | Logged when |
+|---|---|
+| `fulltextsearch.settings.updated` | Admin settings are saved, in the admin interface or with `occ fulltextsearch:configure`; the names of the saved keys are logged |
+| `fulltextsearch.collection.reset` | The index queue of a collection is reset through the collection API |
+
 ### Documentation
 
 [Can be found on the wiki](https://github.com/nextcloud/fulltextsearch/wiki)

@@ -9,6 +9,8 @@ declare(strict_types=1);
 namespace OCA\FullTextSearch\Service;
 
 use OCA\FullTextSearch\AppInfo\Application;
+use OCA\FullTextSearch\AuditLog\AuditLogger;
+use OCA\FullTextSearch\AuditLog\Operation;
 use OCA\FullTextSearch\ConfigLexicon;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IConfig;
@@ -17,6 +19,7 @@ class ConfigService {
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IConfig $config,
+		private readonly AuditLogger $auditLogger,
 	) {
 	}
 
@@ -33,6 +36,7 @@ class ConfigService {
 	}
 
 	public function setConfig(array $save): void {
+		$saved = [];
 		foreach (array_keys($save) as $k) {
 			switch ($k) {
 				case ConfigLexicon::APP_NAVIGATION:
@@ -53,7 +57,19 @@ class ConfigService {
 				case ConfigLexicon::COLLECTION_LINKS:
 					$this->appConfig->setAppValueArray($k, $save[$k]);
 					break;
+
+				default:
+					continue 2;
 			}
+			$saved[] = $k;
+		}
+
+		if ($saved !== []) {
+			$this->auditLogger->log(
+				Operation::SettingsUpdated,
+				'Full text search settings were changed: %s',
+				['keys' => implode(', ', $saved)],
+			);
 		}
 	}
 

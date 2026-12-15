@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../../lib/base.php';
 
 \OC::$composerAutoloader->addPsr4('Test\\', OC::$SERVERROOT . '/tests/lib/', true);
 \OC::$composerAutoloader->addPsr4('Tests\\', OC::$SERVERROOT . '/tests/', true);
+\OC::$composerAutoloader->addPsr4('OCA\\FullTextSearch\\Tests\\', __DIR__, true);
 
 Server::get(IAppManager::class)->loadApps(['fulltextsearch']);
 
