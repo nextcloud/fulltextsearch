@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\FullTextSearch\Tests\Service;
 
 use Exception;
+use OC\FullTextSearch\Model\IndexDocument;
 use OCA\FullTextSearch\Model\Index;
 use OCA\FullTextSearch\Service\IndexesService;
 use OCA\FullTextSearch\Service\IndexService;
@@ -19,6 +20,7 @@ use OCP\Files\StorageNotAvailableException;
 use OCP\FullTextSearch\IFullTextSearchPlatform;
 use OCP\FullTextSearch\IFullTextSearchProvider;
 use OCP\FullTextSearch\Model\IIndex;
+use OCP\FullTextSearch\Model\IIndexOptions;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -61,6 +63,56 @@ class IndexServiceTest extends TestCase {
 		$this->service->updateDocument($this->platform, $this->provider, $index);
 
 		$this->assertTrue($index->isStatus(IIndex::INDEX_CONTENT));
+	}
+
+	private function indexedDocument(int $status): IndexDocument {
+		$index = new Index('files', '42', 'collection');
+		$index->setStatus($status, true);
+		$this->indexesService->method('getIndex')->with('files', '42', 'collection')->willReturn($index);
+
+		return new IndexDocument('files', '42');
+	}
+
+	private function compareWithCurrentIndex(IndexDocument $document, bool $force = false): array {
+		$options = $this->createMock(IIndexOptions::class);
+		$options->method('getOption')->willReturn('');
+		$options->method('getOptionBool')->with('force', false)->willReturn($force);
+
+		return $this->service->updateDocumentsWithCurrIndex($this->provider, 'collection', [$document], $options);
+	}
+
+	public function testChangedDocumentIsIndexedInFull(): void {
+		$document = $this->indexedDocument(IIndex::INDEX_OK);
+		$this->provider->method('isDocumentUpToDate')->willReturn(false);
+
+		$this->assertSame([$document], $this->compareWithCurrentIndex($document));
+		$this->assertTrue($document->getIndex()->isStatus(IIndex::INDEX_META));
+		$this->assertTrue($document->getIndex()->isStatus(IIndex::INDEX_CONTENT));
+		$this->assertTrue($document->getIndex()->isStatus(IIndex::INDEX_PARTS));
+	}
+
+	public function testUpToDateDocumentIsSkipped(): void {
+		$document = $this->indexedDocument(IIndex::INDEX_OK);
+		$this->provider->method('isDocumentUpToDate')->willReturn(true);
+
+		$this->assertSame([], $this->compareWithCurrentIndex($document));
+		$this->assertSame(IIndex::INDEX_OK, $document->getIndex()->getStatus());
+	}
+
+	public function testQueuedDocumentKeepsItsStatus(): void {
+		$document = $this->indexedDocument(IIndex::INDEX_OK | IIndex::INDEX_META);
+		$this->provider->expects($this->never())->method('isDocumentUpToDate');
+
+		$this->assertSame([$document], $this->compareWithCurrentIndex($document));
+		$this->assertSame(IIndex::INDEX_OK | IIndex::INDEX_META, $document->getIndex()->getStatus());
+	}
+
+	public function testForcedDocumentIsIndexedInFull(): void {
+		$document = $this->indexedDocument(IIndex::INDEX_OK);
+		$this->provider->expects($this->never())->method('isDocumentUpToDate');
+
+		$this->assertSame([$document], $this->compareWithCurrentIndex($document, true));
+		$this->assertSame(IIndex::INDEX_OK | IIndex::INDEX_FULL, $document->getIndex()->getStatus());
 	}
 
 	public function testMissingDocumentIsRemoved(): void {
