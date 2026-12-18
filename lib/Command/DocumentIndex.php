@@ -62,12 +62,12 @@ class DocumentIndex extends Base {
 
 		$index = new Index($providerId, $documentId);
 		$index->setOwnerId($userId);
-		$index->setStatus(Index::INDEX_FULL);
 		try {
 			$index = $this->indexService->getIndex($providerId, $documentId, $collection);
 		} catch (IndexDoesNotExistException $e) {
 			$output->writeln('<error>Index not found: index attributes have been set to default values</error>');
 		}
+		$index->setStatus(Index::INDEX_FULL);
 		$indexDocument = $provider->updateDocument($index);
 		if (!$indexDocument->hasIndex()) {
 			$indexDocument->setIndex($index);
