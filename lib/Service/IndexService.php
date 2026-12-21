@@ -227,10 +227,20 @@ class IndexService implements IIndexService {
 
 			$index->resetErrors();
 			$document->setIndex($index);
-			if ($options->getOptionBool('force', false) === true
-				|| !$this->isDocumentUpToDate($provider, $document)) {
+			if ($options->getOptionBool('force', false) === true) {
 				$result[] = $document;
+				continue;
 			}
+
+			if ($this->isDocumentUpToDate($provider, $document)) {
+				continue;
+			}
+
+			// changed without being queued: without these flags, it would be indexed without content
+			if (!$index->isStatus(IIndex::INDEX_FULL)) {
+				$index->setStatus(IIndex::INDEX_FULL);
+			}
+			$result[] = $document;
 		}
 
 		return $result;
