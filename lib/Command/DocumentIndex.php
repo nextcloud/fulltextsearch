@@ -55,7 +55,7 @@ class DocumentIndex extends Base {
 		$providerId = $input->getArgument('providerId');
 		$documentId = $input->getArgument('documentId');
 		$userId = $input->getArgument('userId');
-		$collection = $input->getOption('collection');
+		$collection = $input->getOption('collection') ?? '';
 
 		$providerWrapper = $this->providerService->getProvider($providerId);
 		$provider = $providerWrapper->getProvider();
