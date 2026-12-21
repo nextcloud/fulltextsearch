@@ -11,8 +11,8 @@ namespace OCA\FullTextSearch\Tests\Service;
 
 use Exception;
 use OC\FullTextSearch\Model\IndexDocument;
+use OCA\FullTextSearch\Db\IndexesRequest;
 use OCA\FullTextSearch\Model\Index;
-use OCA\FullTextSearch\Service\IndexesService;
 use OCA\FullTextSearch\Service\IndexService;
 use OCA\FullTextSearch\Service\PlatformService;
 use OCA\FullTextSearch\Service\ProviderService;
@@ -25,7 +25,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
 class IndexServiceTest extends TestCase {
-	private IndexesService&MockObject $indexesService;
+	private IndexesRequest&MockObject $indexesRequest;
 	private IFullTextSearchPlatform&MockObject $platform;
 	private IFullTextSearchProvider&MockObject $provider;
 	private IndexService $service;
@@ -34,12 +34,12 @@ class IndexServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->indexesService = $this->createMock(IndexesService::class);
+		$this->indexesRequest = $this->createMock(IndexesRequest::class);
 		$this->platform = $this->createMock(IFullTextSearchPlatform::class);
 		$this->provider = $this->createMock(IFullTextSearchProvider::class);
 
 		$this->service = new IndexService(
-			$this->indexesService,
+			$this->indexesRequest,
 			$this->createMock(ProviderService::class),
 			$this->createMock(PlatformService::class),
 		);
@@ -57,8 +57,8 @@ class IndexServiceTest extends TestCase {
 
 		$this->platform->expects($this->never())->method('deleteIndexes');
 		$this->platform->expects($this->never())->method('indexDocument');
-		$this->indexesService->expects($this->never())->method('deleteIndex');
-		$this->indexesService->expects($this->never())->method('update');
+		$this->indexesRequest->expects($this->never())->method('deleteIndex');
+		$this->indexesRequest->expects($this->never())->method('update');
 
 		$this->service->updateDocument($this->platform, $this->provider, $index);
 
@@ -68,7 +68,7 @@ class IndexServiceTest extends TestCase {
 	private function indexedDocument(int $status): IndexDocument {
 		$index = new Index('files', '42', 'collection');
 		$index->setStatus($status, true);
-		$this->indexesService->method('getIndex')->with('files', '42', 'collection')->willReturn($index);
+		$this->indexesRequest->method('getIndex')->with('files', '42', 'collection')->willReturn($index);
 
 		return new IndexDocument('files', '42');
 	}
@@ -120,7 +120,7 @@ class IndexServiceTest extends TestCase {
 		$this->provider->method('updateDocument')->willThrowException(new Exception());
 
 		$this->platform->expects($this->once())->method('deleteIndexes')->with([$index]);
-		$this->indexesService->expects($this->once())->method('deleteIndex')->with($index);
+		$this->indexesRequest->expects($this->once())->method('deleteIndex')->with($index);
 
 		$this->service->updateDocument($this->platform, $this->provider, $index);
 	}
