@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "Search" : "Search",
     "General" : "Umum",
-    "Error" : "Ralat"
+    "Error" : "Ralat",
+    "Searching …" : "Mencari …",
+    "No results" : "Tiada hasil"
 },
 "nplurals=1; plural=0;");
