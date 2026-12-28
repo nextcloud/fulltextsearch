@@ -1,7 +1,30 @@
 { "translations": {
     "Search" : "ค้นหา",
+    "Full Text Search" : "ค้นหาข้อความแบบเต็ม",
+    "Index not found" : "ไม่พบดัชนี",
+    "Process timed out" : "กระบวนการหมดเวลา",
+    "Full text search" : "การค้นหาข้อความแบบเต็ม",
+    "Core of the full-text search framework for Nextcloud" : "แกนหลักของเฟรมเวิร์กการค้นหาข้อความแบบเต็มสำหรับ Nextcloud",
+    "Core App of the full-text search framework for your Nextcloud." : "แอปหลักของเฟรมเวิร์กการค้นหาข้อความแบบเต็มสำหรับ Nextcloud ของคุณ",
     "General" : "ทั่วไป",
+    "Please check the wiki for documentation related to the installation and the configuration of the full text search within your Nextcloud." : "โปรดดูวิกิสำหรับเอกสารเกี่ยวกับการติดตั้งและการกำหนดค่าการค้นหาข้อความแบบเต็มใน Nextcloud ของคุณ",
+    "Search Platform" : "แพลตฟอร์มการค้นหา",
+    "Navigation Icon" : "ไอคอนนำทาง",
+    "Enable global search within all your content." : "เปิดใช้การค้นหาส่วนกลางในเนื้อหาทั้งหมดของคุณ",
+    "Failed to reach server. Try reloading the page" : "ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ ลองโหลดหน้านี้ใหม่",
+    "{title} — {total} results in {time} ms" : "{title} — ผลลัพธ์ {total} รายการใน {time} มิลลิวินาที",
+    "Search filters" : "ตัวกรองการค้นหา",
+    "Search on {theme}" : "ค้นหาใน {theme}",
     "Error" : "ข้อผิดพลาด",
-    "No results" : "ไม่มีผลลัพธ์"
+    "Search for content" : "ค้นหาเนื้อหา",
+    "Searching …" : "กำลังค้นหา …",
+    "No results" : "ไม่มีผลลัพธ์",
+    "Previous page" : "หน้าก่อนหน้า",
+    "Next page" : "หน้าถัดไป",
+    "the search returned {total} results in {time} ms" : "การค้นหาพบผลลัพธ์ {total} รายการใน {time} มิลลิวินาที",
+    "the search in {title} for \"{search}\" returned {total} results in {time} ms" : "การค้นหา \"{search}\" ใน {title} พบผลลัพธ์ {total} รายการใน {time} มิลลิวินาที",
+    "Search on %s" : "ค้นหาใน %s",
+    "Please check the wiki for documentation related to the installation and the configuration of the full text search within your Nextcloud" : "โปรดดูวิกิสำหรับเอกสารเกี่ยวกับการติดตั้งและการกำหนดค่าการค้นหาข้อความแบบเต็มใน Nextcloud ของคุณ",
+    "Select the app to index content and answer search queries." : "เลือกแอปสำหรับจัดทำดัชนีเนื้อหาและตอบคำค้นหา"
 },"pluralForm" :"nplurals=1; plural=0;"
 }
