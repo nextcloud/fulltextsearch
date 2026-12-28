@@ -27,6 +27,6 @@ OC.L10N.register(
     "the search in {title} for \"{search}\" returned {total} results in {time} ms" : "La cerca de {title} de \"{search}\" ha donat {total} resultats en {time} ms",
     "Search on %s" : "Cerca a %s",
     "Please check the wiki for documentation related to the installation and the configuration of the full text search within your Nextcloud" : "Si us plau reviseu el wiki de documentació relacionada amb la instal·lació i configuració de la cerca de text complet dins del vostre Nextcloud",
-    "Select the app to index content and answer search queries." : "Selecciona l'aplicació per indexar el contingut i respondre consultes de cerca."
+    "Select the app to index content and answer search queries." : "Selecciona l'aplicació per a indexar el contingut i respondre consultes de cerca."
 },
 "nplurals=2; plural=(n != 1);");
