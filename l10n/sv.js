@@ -3,7 +3,7 @@ OC.L10N.register(
     {
     "Search" : "Sök",
     "Full Text Search" : "Fulltextsökning",
-    "Index not found" : "Index hittades inte",
+    "Index not found" : "Indexet hittades inte",
     "Process timed out" : "Processens tidsgräns överskreds",
     "Full text search" : "Fulltextsökning",
     "Core of the full-text search framework for Nextcloud" : "Kärnan i ramverket för fulltextsökning i Nextcloud",
