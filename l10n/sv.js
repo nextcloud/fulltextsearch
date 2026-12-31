@@ -23,7 +23,7 @@ OC.L10N.register(
     "No results" : "Inga resultat",
     "Previous page" : "Föregående sida",
     "Next page" : "Nästa sida",
-    "the search returned {total} results in {time} ms" : "sökningen gav {total} resultat på {time} ms",
+    "the search returned {total} results in {time} ms" : "Sökningen gav {total} resultat på {time} ms",
     "the search in {title} for \"{search}\" returned {total} results in {time} ms" : "Sökningen i {title} efter ”{search}” gav {total} resultat på {time} ms",
     "Search on %s" : "Sök på %s",
     "Please check the wiki for documentation related to the installation and the configuration of the full text search within your Nextcloud" : "Läs dokumentationen i wikin om hur du installerar och konfigurerar fulltextsökning i Nextcloud",
